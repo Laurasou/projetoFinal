@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Conta - Academia</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000; /* fundo preto */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #fff;
+        }
+        .container {
+            background-color: #111; /* fundo escuro para o container */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.7); /* glow roxo */
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid #8a2be2; /* borda roxa */
+        }
+        h2 {
+            text-align: center;
+            color: #8a2be2; /* roxo neon */
+            margin-bottom: 20px;
+            text-shadow: 0 0 8px #8a2be2;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        input {
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #8a2be2;
+            border-radius: 8px;
+            background-color: #222; /* fundo escuro */
+            color: #fff;
+        }
+        input::placeholder {
+            color: #bbb;
+        }
+        button {
+            background-color: #8a2be2; /* roxo neon */
+            color: #fff;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 12px;
+            font-weight: bold;
+            box-shadow: 0 0 10px #8a2be2;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #5e21c6;
+            box-shadow: 0 0 15px #8a2be2;
+        }
+        .mensagem {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .lista-usuarios {
+            margin-top: 20px;
+        }
+        .lista-usuarios h3 {
+            text-align: center;
+            color: #8a2be2;
+            text-shadow: 0 0 6px #8a2be2;
+        }
+        .usuario {
+            background-color: #222;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            border: 1px solid #8a2be2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Criar Conta</h2>
+        <form id="cadastroForm">
+            <input type="text" id="nome" placeholder="Nome completo" required>
+            <input type="email" id="email" placeholder="E-mail" required>
+            <input type="tel" id="telefone" placeholder="Telefone" required>
+            <input type="text" id="endereco" placeholder="Endereço" required>
+            <input type="text" id="cep" placeholder="CEP" required>
+            <input type="password" id="senha" placeholder="Senha" required>
+            <input type="password" id="confirmar_senha" placeholder="Confirmar senha" required>
+            <button type="submit">Criar Conta</button>
+        </form>
+        <div class="mensagem" id="mensagem"></div>
+        <div class="lista-usuarios" id="listaUsuarios"></div>
+    </div>
+
+<script>
+    const form = document.getElementById('cadastroForm');
+    const mensagem = document.getElementById('mensagem');
+    const listaUsuarios = document.getElementById('listaUsuarios');
+
+    function atualizarLista() {
+        listaUsuarios.innerHTML = '<h3>Clientes Cadastrados</h3>';
+        const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+        usuarios.forEach((usuario, index) => {
+            const div = document.createElement('div');
+            div.className = 'usuario';
+            div.textContent = `${index+1}. ${usuario.nome} - ${usuario.email} - ${usuario.telefone}`;
+            listaUsuarios.appendChild(div);
+        });
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const nome = document.getElementById('nome').value;
+        const email = document.getElementById('email').value;
+        const telefone = document.getElementById('telefone').value;
+        const endereco = document.getElementById('endereco').value;
+        const cep = document.getElementById('cep').value;
+        const senha = document.getElementById('senha').value;
+        const confirmarSenha = document.getElementById('confirmar_senha').value;
+
+        if(senha !== confirmarSenha){
+            mensagem.style.color = 'red';
+            mensagem.textContent = 'As senhas não coincidem!';
+            return;
+        }
+
+        let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+        usuarios.push({ nome, email, telefone, endereco, cep, senha });
+        localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+        mensagem.style.color = 'lightgreen';
+        mensagem.textContent = 'Conta criada com sucesso!';
+        form.reset();
+        atualizarLista();
+    });
+
+    atualizarLista();
+</script>
+
+</body>
+</html>

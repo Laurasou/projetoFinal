@@ -1,0 +1,71 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #000; /* fundo preto */
+    margin: 0;
+    color: #fff;
+}
+
+header {
+    background: #8a2be2; /* roxo neon */
+    color: white;
+    padding: 15px;
+    text-align: center;
+    text-shadow: 0 0 6px #8a2be2;
+}
+
+main {
+    padding: 20px;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li a {
+    display: inline-block;
+    background: #4b0082; /* roxo escuro */
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    margin: 5px;
+    transition: 0.3s;
+    box-shadow: 0 0 6px #8a2be2;
+}
+
+li a:hover {
+    background: #8a2be2; /* roxo neon */
+    color: #fff;
+    box-shadow: 0 0 12px #8a2be2;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #111; /* fundo escuro da tabela */
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+table th, table td {
+    border: 1px solid #333;
+    padding: 8px;
+    text-align: center;
+    color: #fff;
+}
+
+table th {
+    background: #8a2be2; /* roxo neon no cabeçalho */
+    color: #fff;
+    text-shadow: 0 0 4px #000;
+}
+
+.produto {
+    background: #111; /* fundo escuro */
+    padding: 15px;
+    margin: 10px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #8a2be2;
+    color: #fff;
+}

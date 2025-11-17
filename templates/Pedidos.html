@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cadastro de Serviços - Academia</title>
+<style>
+body { 
+    font-family: Arial; 
+    background-color: #000; /* fundo preto */
+    color: #fff;
+    padding: 20px; 
+}
+h1 { 
+    text-align: center; 
+    color: #8a2be2; /* roxo neon */
+}
+form { 
+    max-width: 600px; 
+    margin: 0 auto 20px auto; 
+    padding: 20px; 
+    background: #111; /* fundo escuro para o formulário */
+    border-radius: 10px; 
+    border: 2px solid #8a2be2; /* borda roxa */
+}
+select, input[type=number], input[readonly], button {
+    width: 100%; 
+    padding: 10px; 
+    margin: 10px 0;
+    border-radius: 6px; 
+    border: 1px solid #8a2be2; /* borda roxa */
+    background-color: #222; /* fundo inputs escuro */
+    color: #fff; /* texto branco */
+}
+button { 
+    background-color: #8a2be2; /* roxo neon */
+    color: white; 
+    border: none; 
+    cursor: pointer; 
+}
+button:hover { 
+    background-color: #5a1dbb; /* roxo escuro no hover */
+}
+table { 
+    width: 95%; 
+    margin: 0 auto; 
+    border-collapse: collapse; 
+    background-color: #111; 
+    border-radius: 10px; 
+    color: #fff;
+}
+th, td { 
+    padding: 12px; 
+    border-bottom: 1px solid #444; 
+    text-align: center; 
+}
+th { 
+    background-color: #8a2be2; 
+    color: white; 
+}
+button.apagar {
+    background-color: #ff4d4d; 
+    color: white;
+    border: none; 
+    padding: 5px 10px;
+    border-radius: 4px; 
+    cursor: pointer;
+}
+button.apagar:hover { 
+    background-color: #cc0000; 
+}
+button.finalizar {
+    background-color: #00eaff; /* azul neon */
+    color: black; 
+    border: none; 
+    padding: 10px 15px;
+    border-radius: 6px; 
+    cursor: pointer;
+    margin: 20px auto; 
+    display: block;
+}
+button.finalizar:hover { 
+    background-color: #00b8cc; 
+}
+</style>
+</head>
+<body>
+
+<h1>Cadastro de Planos e Serviços da Academia</h1>
+
+<form id="formPedido">
+    <label for="produto">Serviço / Produto:</label>
+    <select id="produto" required>
+        <option value="">Selecione um item</option>
+    </select>
+
+    <label for="quantidade">Quantidade:</label>
+    <input type="number" id="quantidade" min="1" value="1" required>
+
+    <label for="total">Valor Total (R$):</label>
+    <input type="text" id="total" readonly>
+
+    <button type="submit">Adicionar</button>
+</form>
+
+<h2 style="text-align: center;">Itens Selecionados</h2>
+<table id="tabelaPedidos">
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>Categoria</th>
+            <th>Preço Unitário</th>
+            <th>Quantidade</th>
+            <th>Total</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<button class="finalizar" id="btnFinalizar">Finalizar Pedido</button>
+
+<script>
+// Lista de serviços, planos e produtos da academia
+const produtos = [
+    { nome: "Plano Mensal", categoria: "Plano", preco: 120 },
+    { nome: "Plano Trimestral", categoria: "Plano", preco: 300 },
+    { nome: "Plano Anual", categoria: "Plano", preco: 1000 },
+    { nome: "Aula de Pilates", categoria: "Aula", preco: 40 },
+    { nome: "Aula de Spinning", categoria: "Aula", preco: 35 },
+    { nome: "Aula Funcional", categoria: "Aula", preco: 30 },
+    { nome: "Aula de Crossfit", categoria: "Aula", preco: 50 },
+    { nome: "Whey Protein", categoria: "Suplemento", preco: 90 },
+    { nome: "Creatina", categoria: "Suplemento", preco: 60 },
+    { nome: "Pré-Treino", categoria: "Suplemento", preco: 75 },
+    { nome: "BCAA", categoria: "Suplemento", preco: 45 }
+];
+
+let pedidos = JSON.parse(localStorage.getItem("pedidosAcademia")) || [];
+
+const selectProduto = document.getElementById("produto");
+const quantidadeInput = document.getElementById("quantidade");
+const totalInput = document.getElementById("total");
+const tabela = document.getElementById("tabelaPedidos").getElementsByTagName('tbody')[0];
+const form = document.getElementById("formPedido");
+const btnFinalizar = document.getElementById("btnFinalizar");
+
+// Popular select
+function atualizarSelect() {
+    selectProduto.innerHTML = "<option value=''>Selecione um item</option>";
+    produtos.forEach((prod, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = `${prod.nome} (${prod.categoria}) - R$ ${prod.preco.toFixed(2)}`;
+        selectProduto.appendChild(option);
+    });
+}
+
+// Atualizar valor total
+function atualizarTotal() {
+    const idx = selectProduto.value;
+    const quantidade = parseInt(quantidadeInput.value) || 1;
+    if (idx === "") { totalInput.value = ""; return; }
+    const produto = produtos[idx];
+    totalInput.value = (produto.preco * quantidade).toFixed(2);
+}
+
+// Atualizar tabela
+function atualizarTabela() {
+    tabela.innerHTML = "";
+    pedidos.forEach((pedido, index) => {
+        const linha = tabela.insertRow();
+        linha.insertCell(0).textContent = pedido.nome;
+        linha.insertCell(1).textContent = pedido.categoria;
+        linha.insertCell(2).textContent = `R$ ${pedido.preco.toFixed(2)}`;
+        linha.insertCell(3).textContent = pedido.quantidade;
+        linha.insertCell(4).textContent = `R$ ${pedido.total.toFixed(2)}`;
+
+        const celAcoes = linha.insertCell(5);
+        const btnApagar = document.createElement("button");
+        btnApagar.textContent = "Apagar";
+        btnApagar.className = "apagar";
+        btnApagar.onclick = () => {
+            pedidos.splice(index, 1);
+            localStorage.setItem("pedidosAcademia", JSON.stringify(pedidos));
+            atualizarTabela();
+        };
+        celAcoes.appendChild(btnApagar);
+    });
+}
+
+// Finalizar pedido
+btnFinalizar.addEventListener("click", function() {
+    if (pedidos.length === 0) {
+        alert("Nenhum item selecionado!");
+        return;
+    }
+
+    const totalGeral = pedidos.reduce((sum, p) => sum + p.total, 0);
+
+    alert(`Obrigado por contratar nossos serviços!\nTotal a pagar: R$ ${totalGeral.toFixed(2)}`);
+    
+    pedidos = [];
+    localStorage.setItem("pedidosAcademia", JSON.stringify(pedidos));
+    atualizarTabela();
+});
+
+// Eventos
+selectProduto.addEventListener("change", atualizarTotal);
+quantidadeInput.addEventListener("input", atualizarTotal);
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+    const idx = selectProduto.value;
+    const quantidade = parseInt(quantidadeInput.value);
+    if (idx === "" || quantidade <= 0) return alert("Selecione um item válido!");
+
+    const produto = produtos[idx];
+
+    const pedido = {
+        nome: produto.nome,
+        categoria: produto.categoria,
+        preco: produto.preco,
+        quantidade: quantidade,
+        total: produto.preco * quantidade
+    };
+
+    pedidos.push(pedido);
+    localStorage.setItem("pedidosAcademia", JSON.stringify(pedidos));
+    atualizarTabela();
+
+    form.reset();
+    totalInput.value = "";
+});
+
+// Inicializar
+atual
